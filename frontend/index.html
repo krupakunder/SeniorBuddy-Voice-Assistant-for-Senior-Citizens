@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Assistant for Senior Citizens</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-light-warm font-large">
+
+  <div class="app-container" id="app">
+    <!-- Application renders dynamically via JavaScript below -->
+  </div>
+
+  <script>
+    // --- MULTI-LANGUAGE DICTIONARY ---
+    const TRANSLATIONS = {
+      'en-US': {
+        title: "Senior Voice Assistant", subtitle: "Simple • Smart • Safe",
+        tabVoice: "🎙️ Voice Hub", tabReminders: "💊 Reminders", tabTimer: "⏱️ Timer", tabEmergency: "🚨 Emergency SOS", tabApps: "📱 Applications", tabDb: "🗄️ Database", tabSettings: "⚙️ Settings",
+        tapToSpeak: "Tap microphone to ask anything", listeningNow: "🔴 Listening... Speak now!", youSaid: "You said",
+        assistantResponseTitle: "ASSISTANT RESPONSE", speaking: "🔊 Speaking...", listenAgain: "🔊 Listen Again", tryAsking: "💡 Try Asking:",
+        chipTime: '⏰ "What time is it?"', chipTimer: '⏱️ "Set timer for 5 minutes"', chipWhatsapp: '💬 "Open WhatsApp"', chipMaps: '🗺️ "Open Google Maps"', chipJoke: '😄 "Tell me a joke"', chipSos: '🚨 "Call for help"',
+        remindersTitle: "💊 Medicine & Daily Reminders", addReminder: "➕ Add Reminder", markTaken: "✅ Mark Taken", markActive: "↩️ Mark Active",
+        timerTitle: "⏱️ Kitchen & Activity Timer", presetsLabel: "⚡ Quick Timer Presets:", customTimerLabel: "⏰ Custom Timer (Mins : Secs)", startTimerBtn: "▶️ Start Timer", pauseTimerBtn: "⏸️ Pause", resetTimerBtn: "🔄 Reset",
+        emergencyTitle: "🚨 Emergency Assistance & SOS", needHelp: "NEED IMMEDIATE HELP?", emergencyDesc: "Press the big red button below to broadcast emergency alerts to your family and doctor.", contactsTitle: "📞 Saved Emergency Contacts",
+        dbTitle: "🗄️ SQLite Database Manager",
+        settingsTitle: "⚙️ Senior Accessibility Settings", langLabel: "🌐 Application Language:", themeLabel: "🎨 Visual Theme:", fontSizeLabel: "🔍 Text Font Size:", speedLabel: "🔊 Speaking Speed:", testVoiceBtn: "🔊 Test Voice Sound", testSample: "This is a voice assistant test.",
+        cancelSos: "❌ CANCEL EMERGENCY", sosTriggeredTitle: "🚨 SOS EMERGENCY ALERT 🚨", sosCountdownMsg: "Alerting contacts in:", alarmTitle: "TIME FOR YOUR MEDICINE!", takenBtn: "✅ Taken Medicine", snoozeBtn: "⏰ Snooze",
+        valTitleErr: "Title must be at least 2 characters long.", valTimeErr: "Please select a valid time.", valPhoneErr: "Please enter a valid phone number.",
+        searchPlaceholder: "🔍 Search reminders, apps, contacts, timers..."
+      },
+      'te-IN': {
+        title: "వయోవృద్ధుల వాయిస్ అసిస్టెంట్", subtitle: "సులభం • స్మార్ట్ • సురక్షితం",
+        tabVoice: "🎙️ వాయిస్ హబ్", tabReminders: "💊 రిమైండర్లు", tabTimer: "⏱️ టైమర్", tabEmergency: "🚨 ఎమర్జెన్సీ SOS", tabApps: "📱 యాప్‌లు", tabDb: "🗄️ డేటాబేస్", tabSettings: "⚙️ సెట్టింగ్‌లు",
+        tapToSpeak: "మాట్లాడటానికి మైక్రోఫోన్ నొక్కండి", listeningNow: "🔴 వింటోంది... ఇప్పుడు మాట్లాడండి!", youSaid: "మీరు అన్నారు",
+        assistantResponseTitle: "అసిస్టెంట్ సమాధానం", speaking: "🔊 మాట్లాడుతోంది...", listenAgain: "🔊 మళ్లీ వినండి", tryAsking: "💡 ఇవి అడిగి చూడండి:",
+        chipTime: '⏰ "సమయం ఎంతైంది?"', chipTimer: '⏱️ "5 నిమిషాల టైమర్ పెట్టండి"', chipWhatsapp: '💬 "వాట్సాప్ ఓపెన్ చేయి"', chipMaps: '🗺️ "మ్యాప్స్ ఓపెన్ చేయి"', chipJoke: '😄 "ఒక జోక్ చెప్పు"', chipSos: '🚨 "సహాయం కావాలి"',
+        remindersTitle: "💊 మందుల రిమైండర్లు", addReminder: "➕ రిమైండర్ జత చేయి", markTaken: "✅ వేసుకున్నాను", markActive: "↩️ ఆక్టివ్ చేయి",
+        timerTitle: "⏱️ టైమర్", presetsLabel: "⚡ త్వరిత టైమర్ గుండీలు:", customTimerLabel: "⏰ కస్టమ్ టైమర్", startTimerBtn: "▶️ ప్రారంభించు", pauseTimerBtn: "⏸️ ఆపు", resetTimerBtn: "🔄 రీసెట్",
+        emergencyTitle: "🚨 అత్యవసర సహాయం", needHelp: "తక్షణ సహాయం కావాలా?", emergencyDesc: "ఎమర్జెన్సీ అలెర్ట్ పంపడానికి ఎర్రటి బటన్ నొక్కండి.", contactsTitle: "📞 అత్యవసర పరిచయాలు",
+        dbTitle: "🗄️ డేటాబేస్ మేనేజర్",
+        settingsTitle: "⚙️ సెట్టింగ్‌లు", langLabel: "🌐 భాష:", themeLabel: "🎨 థీమ్ రంగులు:", fontSizeLabel: "🔍 అక్షరాల పరిమాణం:", speedLabel: "🔊 మాట్లాడే వేగం:", testVoiceBtn: "🔊 వాయిస్ టెస్ట్", testSample: "ఇది తెలుగు వాయిస్ టెస్ట్.",
+        cancelSos: "❌ రద్దు చేయి", sosTriggeredTitle: "🚨 SOS హెచ్చరిక 🚨", sosCountdownMsg: "సమాచారం పంపబడుతోంది:", alarmTitle: "మందుల సమయం!", takenBtn: "✅ వేసుకున్నాను", snoozeBtn: "⏰ తరువాత",
+        valTitleErr: "పేరు కనీసం 2 అక్షరాలు ఉండాలి.", valTimeErr: "సరైన సమయం ఎంచుకోండి.", valPhoneErr: "సరైన ఫోన్ నంబర్ నమోదు చేయండి.",
+        searchPlaceholder: "🔍 శోధించండి (మందులు, యాప్‌లు, కాంటాక్ట్‌లు)..."
+      },
+      'kn-IN': {
+        title: "ಹಿರಿಯ ನಾಗರಿಕರ ಧ್ವನಿ ಸಹಾಯಕ", subtitle: "ಸರಳ • ಜಾಣ • ಸುರಕ್ಷಿತ",
+        tabVoice: "🎙️ ವಾಯ್ಸ್ ಹಬ್", tabReminders: "💊 ರಿಮೈಂಡರ್‌ಗಳು", tabTimer: "⏱️ ಟೈಮರ್", tabEmergency: "🚨 ತುರ್ತು SOS", tabApps: "📱 ಆಪ್‌ಗಳು", tabDb: "🗄️ ಡೇಟಾಬೇಸ್", tabSettings: "⚙️ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+        tapToSpeak: "ಮಾತನಾಡಲು ಮೈಕ್ರೋಫೋನ್ ಒತ್ತಿ", listeningNow: "🔴 ಕೇಳುತ್ತಿದೆ... ಈಗ ಮಾತನಾಡಿ!", youSaid: "ನೀವು ಹೇಳಿದ್ದು",
+        assistantResponseTitle: "ಉತ್ತರ", speaking: "🔊 ಮಾತನಾಡುತ್ತಿದೆ...", listenAgain: "🔊 ಮತ್ತೆ ಕೇಳಿ", tryAsking: "💡 ಹೀಗೆ ಕೇಳಿ:",
+        chipTime: '⏰ "ಸಮಯ ಎಷ್ಟಾಗಿದೆ?"', chipTimer: '⏱️ "5 ನಿಮಿಷದ ಟೈಮರ್ ಇಡಿ"', chipWhatsapp: '💬 "ವಾಟ್ಸಾಪ್ ತೆರೆ"', chipMaps: '🗺️ "ಮ್ಯಾಪ್ಸ್ ತೆರೆ"', chipJoke: '😄 "ಜೋಕ್ ಹೇಳು"', chipSos: '🚨 "ಸಹಾಯ ಬೇಕು"',
+        remindersTitle: "💊 ಔಷಧಿ ನೆನಪೋಲೆ", addReminder: "➕ ಸೇರಿಸಿ", markTaken: "✅ ಸೇವಿಸಿದ್ದೇನೆ", markActive: "↩️ ಸಕ್ರಿಯಗೊಳಿಸಿ",
+        timerTitle: "⏱️ ಟೈಮರ್", presetsLabel: "⚡ ತ್ವರಿತ ಬಟನ್‌ಗಳು:", customTimerLabel: "⏰ ಕಸ್ಟಮ್ ಟೈಮರ್", startTimerBtn: "▶️ ಪ್ರಾರಂಭಿಸಿ", pauseTimerBtn: "⏸️ ವಿರಾಮ", resetTimerBtn: "🔄 ಮರುಹೊಂದಿಸಿ",
+        emergencyTitle: "🚨 ತುರ್ತು ನೆರವು", needHelp: "ಸಹಾಯ ಬೇಕೇ?", emergencyDesc: "ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲು ಕೆಂಪು ಬಟನ್ ಒತ್ತಿ.", contactsTitle: "📞 ಸಂಪರ್ಕಗಳು",
+        dbTitle: "🗄️ ಡೇಟಾಬೇಸ್ ನಿರ್ವಾಹಕ",
+        settingsTitle: "⚙️ ಸೆಟ್ಟಿಂಗ್‌ಗಳು", langLabel: "🌐 ಭಾಷೆ:", themeLabel: "🎨 ಥೀಮ್:", fontSizeLabel: "🔍 ಅಕ್ಷರ ಗಾತ್ರ:", speedLabel: "🔊 ವೇಗ:", testVoiceBtn: "🔊 ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ", testSample: "ಇದು ಕನ್ನಡ ಪರೀಕ್ಷೆ.",
+        cancelSos: "❌ ರದ್ದುಗೊಳಿಸಿ", sosTriggeredTitle: "🚨 ತುರ್ತು SOS 🚨", sosCountdownMsg: "ಮಾಹಿತಿ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ:", alarmTitle: "ಔಷಧಿ ಸಮಯ!", takenBtn: "✅ ಸೇವಿಸಿದ್ದೇನೆ", snoozeBtn: "⏰ ಆಮೇಲೆ",
+        valTitleErr: "ಹೆಸರು ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳಾಗಿರಬೇಕು.", valTimeErr: "ಸರಿಯಾದ ಸಮಯ ಆಯ್ಕೆಮಾಡಿ.", valPhoneErr: "ಸರಿಯಾದ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.",
+        searchPlaceholder: "🔍 ಹುಡುಕಿ (ಔಷಧಿ, ಆಪ್‌ಗಳು, ಸಂಪರ್ಕಗಳು)..."
+      },
+      'ml-IN': {
+        title: "മുതിർന്നവരുടെ വോയ്‌സ് അസിസ്റ്റന്റ്", subtitle: "ലളിതം • സ്മാർട്ട് • സുരക്ഷിതം",
+        tabVoice: "🎙️ വോയ്‌സ് ഹബ്", tabReminders: "💊 റിമൈൻഡറുകൾ", tabTimer: "⏱️ ടൈമർ", tabEmergency: "🚨 SOS എമർജൻസി", tabApps: "📱 ആപ്പുകൾ", tabDb: "🗄️ ഡാറ്റാബേസ്", tabSettings: "⚙️ ക്രമീകരണങ്ങൾ",
+        tapToSpeak: "സംസാരിക്കാൻ മൈക്ക് അമർത്തുക", listeningNow: "🔴 കേൾക്കുന്നു...", youSaid: "നിങ്ങൾ പറഞ്ഞത്",
+        assistantResponseTitle: "മറുപടി", speaking: "🔊 സംസാരിക്കുന്നു...", listenAgain: "🔊 വീണ്ടും കേൾക്കുക", tryAsking: "💡 ശ്രമിച്ചു നോക്കൂ:",
+        chipTime: '⏰ "സമയം എത്രയായി?"', chipTimer: '⏱️ "5 മിനിറ്റ് ടൈമർ"', chipWhatsapp: '💬 "വാട്ട്‌സ്ആപ്പ് തുറക്കൂ"', chipMaps: '🗺️ "മാപ്സ് തുറക്കൂ"', chipJoke: '😄 "തമാശ പറയൂ"', chipSos: '🚨 "സഹായം വേണം"',
+        remindersTitle: "💊 മരുന്ന് റിമൈൻഡറുകൾ", addReminder: "➕ ചേർക്കൂ", markTaken: "✅ കഴിച്ചു", markActive: "↩️ സജീവം",
+        timerTitle: "⏱️ ടൈമർ", presetsLabel: "⚡ ക്വിക്ക് ടൈമറുകൾ:", customTimerLabel: "⏰ കസ്റ്റം ടൈമർ", startTimerBtn: "▶️ ആരംഭിക്കുക", pauseTimerBtn: "⏸️ നിർത്തുക", resetTimerBtn: "🔄 റീസെറ്റ്",
+        emergencyTitle: "🚨 അടിയന്തര സഹായം", needHelp: "സഹായം വേണോ?", emergencyDesc: "റെഡ് ബട്ടൺ അമർത്തുക.", contactsTitle: "📞 നമ്പറുകൾ",
+        dbTitle: "🗄️ ഡാറ്റാബേസ് മാനേജർ",
+        settingsTitle: "⚙️ ക്രമീകരണങ്ങൾ", langLabel: "🌐 ഭാഷ:", themeLabel: "🎨 തീം:", fontSizeLabel: "🔍 വലിപ്പം:", speedLabel: "🔊 വേഗത:", testVoiceBtn: "🔊 ശബ്ദം പരിശോധിക്കുക", testSample: "മലയാളം ടെസ്റ്റ്.",
+        cancelSos: "❌ റദ്ദാക്കുക", sosTriggeredTitle: "🚨 SOS 🚨", sosCountdownMsg: "അയക്കുന്നു:", alarmTitle: "മരുന്ന് സമയം!", takenBtn: "✅ കഴിച്ചു", snoozeBtn: "⏰ പിന്നീട്",
+        valTitleErr: "പേര് കുറഞ്ഞത് 2 അക്ഷരങ്ങൾ വേണം.", valTimeErr: "ശരിയായ സമയം തിരഞ്ഞെടുക്കുക.", valPhoneErr: "ശരിയായ ഫോൺ നമ്പർ നൽകുക.",
+        searchPlaceholder: "🔍 തിരയുക (മരുന്നുകൾ, ആപ്പുകൾ)..."
+      },
+      'tcy-IN': {
+        title: "ತುಳು ಧ್ವನಿ ಸಹಾಯಕ", subtitle: "ಸುಲಭ • ಸ್ಮಾರ್ಟ್ • ಸುರಕ್ಷಿತ",
+        tabVoice: "🎙️ ವಾಯ್ಸ್ ಹಬ್", tabReminders: "💊 ನೆನಪೋಲೆ", tabTimer: "⏱️ ಟೈಮರ್", tabEmergency: "🚨 SOS", tabApps: "📱 ಆಪ್‌ಗಳು", tabDb: "🗄️ ಡೇಟಾಬೇಸ್", tabSettings: "⚙️ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+        tapToSpeak: "ಪಾತೆರೆರೆ ಮೈಕ್ ಒತ್ತಿ", listeningNow: "🔴 ಕೇನೊಂದು ಉಂಡು...", youSaid: "ಈರ್ ಪಂಡಿನಿ",
+        assistantResponseTitle: "ಉತ್ತರ", speaking: "🔊 ಪಾತೆರೊಂದು ಉಂಡು...", listenAgain: "🔊 ಕುRelationship ಕೇನ್ಲೆ", tryAsking: "💡 ಇಂಚ ಕೇನ್ಲೆ:",
+        chipTime: '⏰ "ಪೋರ್ತ್ ದಾತಂಡ್?"', chipTimer: '⏱️ "5 ನಿಮಿಷದ ಟೈಮರ್"', chipWhatsapp: '💬 "ವಾಟ್ಸಾಪ್ ದೆಪ್ಪು"', chipMaps: '🗺️ "ಮ್ಯಾಪ್ಸ್ ದೆಪ್ಪು"', chipJoke: '😄 "ತಮಾಷೆ ಪನ್"', chipSos: '🚨 "ಸಹಾಯ ಬೋಡು"',
+        remindersTitle: "💊 ಮರ್ದ್ ನೆನಪೋಲೆ", addReminder: "➕ ಸೇರಸಾಲೆ", markTaken: "✅ ದೆತೊಂಡೆ", markActive: "↩️ ಆಕ್ಟಿವ್",
+        timerTitle: "⏱️ ಟೈಮರ್", presetsLabel: "⚡ ಟೈಮರ್ ಬಟನ್‌ಗಳು:", customTimerLabel: "⏰ ಕಸ್ಟಮ್ ಟೈಮರ್", startTimerBtn: "▶️ ಸುರು ಮನ್ಪುಲೆ", pauseTimerBtn: "⏸️ ಉಂತಾಲೆ", resetTimerBtn: "🔄 ರದ್ದು",
+        emergencyTitle: "🚨 SOS ನೆರವು", needHelp: "ಸಹಾಯ ಬೋಡಾ?", emergencyDesc: "ಕೆಂಪು ಬಟನ್ ಒತ್ತಿ.", contactsTitle: "📞 ತುರ್ತು ನಂಬರ್‌ಲು",
+        dbTitle: "🗄️ ಡೇಟಾಬೇಸ್",
+        settingsTitle: "⚙️ ಸೆಟ್ಟಿಂಗ್‌ಗಳು", langLabel: "🌐 ಭಾಷೆ:", themeLabel: "🎨 ಬಣ್ಣ:", fontSizeLabel: "🔍 ಗಾತ್ರ:", speedLabel: "🔊 ವೇಗ:", testVoiceBtn: "🔊 ಪರೀಕ್ಷಿಸಿ", testSample: "ತುಳು ಟೆಸ್ಟ್.",
+        cancelSos: "❌ ರದ್ದು", sosTriggeredTitle: "🚨 SOS 🚨", sosCountdownMsg: "ಕಡಪುಡೊಂದು ಉಂಡು:", alarmTitle: "ಮರ್ದ್ ದೆತೊನುನ ಪೋರ್ತ್!", takenBtn: "✅ ದೆತೊಂಡೆ", snoozeBtn: "⏰ ಬೊಕ್ಕ",
+        valTitleErr: "ಪುದರ್ ಕನಿಷ್ಠ 2 ಅಕ್ಷರ ಉಪ್ಪೊಡು.", valTimeErr: "ಸರಿ ಪೊರ್ತು ದೆತೊನ್ಲೆ.", valPhoneErr: "ಸರಿ ಫೋನ್ ನಂಬರ್ ಪಾಡ್ಲೆ.",
+        searchPlaceholder: "🔍 ಶೋಧನೆ (ಮರ್ದ್, ಆಪ್‌ಲು)..."
+      },
+      'hi-IN': {
+        title: "वरिष्ठ नागरिक आवाज़ सहायक", subtitle: "सरल • समझदार • सुरक्षित",
+        tabVoice: "🎙️ वॉइस हब", tabReminders: "💊 रिमाइंडर्स", tabTimer: "⏱️ टाइमर", tabEmergency: "🚨 इमरजेंसी SOS", tabApps: "📱 ऐप्स", tabDb: "🗄️ डेटाबेस", tabSettings: "⚙️ सेटिंग्स",
+        tapToSpeak: "बोलने के लिए माइक दबाएं", listeningNow: "🔴 सुन रहा हूँ...", youSaid: "आपने कहा",
+        assistantResponseTitle: "सहायक का जवाब", speaking: "🔊 बोल रहा हूँ...", listenAgain: "🔊 दोबारा सुनें", tryAsking: "💡 यह पूछकर देखें:",
+        chipTime: '⏰ "क्या समय हुआ है?"', chipTimer: '⏱️ "5 मिनट का टाइमर"', chipWhatsapp: '💬 "व्हाट्सएप खोलो"', chipMaps: '🗺️ "मैप्स खोलो"', chipJoke: '😄 "चुटकुला सुनाओ"', chipSos: '🚨 "मदद करो"',
+        remindersTitle: "💊 दवा रिमाइंडर्स", addReminder: "➕ जोड़ें", markTaken: "✅ दवा ले ली", markActive: "↩️ एक्टिव करें",
+        timerTitle: "⏱️ टाइमर", presetsLabel: "⚡ क्विक टाइमर:", customTimerLabel: "⏰ कस्टम टाइमर", startTimerBtn: "▶️ शुरू करें", pauseTimerBtn: "⏸️ रोकें", resetTimerBtn: "🔄 रीसेट",
+        emergencyTitle: "🚨 आपातकालीन सहायता", needHelp: "मदद चाहिए?", emergencyDesc: "लाल बटन दबाएं।", contactsTitle: "📞 इमरजेंसी नंबर",
+        dbTitle: "🗄️ लाइव डेटाबेस",
+        settingsTitle: "⚙️ सेटिंग्स", langLabel: "🌐 भाषा:", themeLabel: "🎨 थीम:", fontSizeLabel: "🔍 फ़ॉन्ट आकार:", speedLabel: "🔊 गति:", testVoiceBtn: "🔊 टेस्ट आवाज़", testSample: "हिंदी टेस्ट।",
+        cancelSos: "❌ रद्द करें", sosTriggeredTitle: "🚨 SOS 🚨", sosCountdownMsg: "अलर्ट भेजा जा रहा है:", alarmTitle: "दवा का समय!", takenBtn: "✅ दवा ले ली", snoozeBtn: "⏰ बाद में",
+        valTitleErr: "नाम कम से कम 2 अक्षरों का होना चाहिए।", valTimeErr: "कृपया सही समय चुनें।", valPhoneErr: "कृपया सही फोन नंबर दर्ज करें।",
+        searchPlaceholder: "🔍 खोजें (दवाइयाँ, ऐप्स, संपर्क)..."
+      }
+    };
+
+    // --- APPLICATION STATE ---
+    let state = {
+      userName: localStorage.getItem('userName') || '',
+      isUserLoggedIn: localStorage.getItem('isUserLoggedIn') === 'true',
+      activeTab: 'voice',
+      theme: 'light-warm',
+      fontSize: 'large',
+      language: 'en-US',
+      currentTime: new Date(),
+      isListening: false,
+      isReminderListening: false,
+      isLoginListening: false,
+      transcript: '',
+      responseMsg: 'Hello! I am your Voice Assistant. Tap the microphone and tell me what you need.',
+      isSpeaking: false,
+      reminders: [],
+      contacts: [],
+      dbData: null,
+      timerSeconds: 0,
+      isTimerRunning: false,
+      showAddModal: false,
+      showSosCountdown: false,
+      sosCountdown: 5,
+      activeAlarm: null,
+      activeCall: null,
+      voiceSpeed: 0.9,
+      dbFormType: 'reminder',
+      validationError: '',
+      searchQuery: '',
+      reminderFilter: 'all',
+      customFilterDate: ''
+    };
+
+    function getTodayIsoString() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function getTomorrowIsoString() {
+      const tom = new Date(); tom.setDate(tom.getDate() + 1);
+      return `${tom.getFullYear()}-${String(tom.getMonth() + 1).padStart(2, '0')}-${String(tom.getDate()).padStart(2, '0')}`;
+    }
+
+    function getFriendlyDateLabel(dateStr) {
+      if (!dateStr) return "Today";
+      const todayStr = getTodayIsoString();
+      const tomorrowStr = getTomorrowIsoString();
+      if (dateStr === todayStr) return "Today";
+      if (dateStr === tomorrowStr) return "Tomorrow";
+      return dateStr;
+    }
+
+    const ALL_APPS = [
+      { name: "Instagram", category: "Social", icon: "📸", color: "#E1306C", url: "https://www.instagram.com" },
+      { name: "Facebook", category: "Social", icon: "📘", color: "#1877F2", url: "https://www.facebook.com" },
+      { name: "WhatsApp", category: "Social", icon: "💬", color: "#25D366", url: "https://web.whatsapp.com" },
+      { name: "Play Store", category: "Store", icon: "🛍️", color: "#01875F", url: "https://play.google.com" },
+      { name: "Albums / Photos", category: "Media", icon: "🖼️", color: "#EA4335", url: "https://photos.google.com" },
+      { name: "PhonePe Payments", category: "Finance", icon: "💳", color: "#5F259F", url: "https://www.phonepe.com" },
+      { name: "Google Maps", category: "Navigation", icon: "🗺️", color: "#4285F4", url: "https://maps.google.com" },
+      { name: "My Files / Drive", category: "Files", icon: "📁", color: "#FBBC05", url: "https://drive.google.com" },
+      { name: "YouTube Videos", category: "Entertainment", icon: "▶️", color: "#FF0000", url: "https://www.youtube.com" },
+      { name: "Daily News", category: "News", icon: "📰", color: "#2563EB", url: "https://news.google.com" },
+      { name: "Weather Forecast", category: "Utilities", icon: "☀️", color: "#D97706", url: "https://weather.com" },
+      { name: "Google Search", category: "Search", icon: "🔍", color: "#16A34A", url: "https://www.google.com" }
+    ];
+
+    function playAudio(t) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        const n = ctx.currentTime;
+        if (t === 'listening') { osc.frequency.setValueAtTime(440, n); osc.frequency.exponentialRampToValueAtTime(880, n + 0.2); gain.gain.setValueAtTime(0.2, n); gain.gain.linearRampToValueAtTime(0.01, n + 0.2); osc.start(n); osc.stop(n + 0.2); }
+        else if (t === 'success') { osc.type = 'triangle'; osc.frequency.setValueAtTime(523, n); osc.frequency.setValueAtTime(659, n + 0.15); gain.gain.setValueAtTime(0.2, n); gain.gain.linearRampToValueAtTime(0.01, n + 0.3); osc.start(n); osc.stop(n + 0.3); }
+        else if (t === 'alarm') { osc.type = 'square'; osc.frequency.setValueAtTime(800, n); osc.frequency.setValueAtTime(1000, n + 0.2); gain.gain.setValueAtTime(0.3, n); gain.gain.linearRampToValueAtTime(0.01, n + 0.4); osc.start(n); osc.stop(n + 0.4); }
+        else if (t === 'siren') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(600, n); osc.frequency.linearRampToValueAtTime(1200, n + 0.3); gain.gain.setValueAtTime(0.35, n); gain.gain.linearRampToValueAtTime(0.01, n + 0.35); osc.start(n); osc.stop(n + 0.35); }
+      } catch(e){}
+    }
+
+    function speak(txt) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = state.language === 'tcy-IN' ? 'kn-IN' : state.language;
+      u.rate = state.voiceSpeed;
+      state.isSpeaking = true; render();
+      u.onend = u.onerror = () => { state.isSpeaking = false; render(); };
+      window.speechSynthesis.speak(u);
+    }
+
+    function readAllRemindersVoice() {
+      if (!state.reminders.length) return speak("You have no saved reminders right now.");
+      let msg = `You have ${state.reminders.length} saved reminders. `;
+      state.reminders.forEach((r, i) => {
+        const dLabel = getFriendlyDateLabel(r.date);
+        msg += `Reminder ${i + 1}: ${r.title} scheduled for ${dLabel} at ${r.time}. ${r.dosage ? 'Instructions: ' + r.dosage : ''}. `;
+      });
+      speak(msg);
+    }
+    function speakSingleReminder(r) {
+      const dLabel = getFriendlyDateLabel(r.date);
+      speak(`Reminder: ${r.title} scheduled for ${dLabel} at ${r.time}. Category: ${r.category}. ${r.dosage ? 'Dosage: ' + r.dosage : ''}`);
+    }
+    function triggerValidationError(e) { state.validationError = "⚠️ " + e; speak("Validation Warning: " + e); render(); }
+
+    async function saveUserToDatabase(n) {
+      try {
+        const res = await fetch('/api/auth/save-user', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name: n }) });
+        if (res.ok) { fetchAllDb(); return await res.json(); }
+      } catch(e){}
+      return null;
+    }
+
+    function startVoiceLogin() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Speech recognition is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+      
+      state.isLoginListening = true;
+      state.validationError = '';
+      render();
+      playAudio('listening');
+
+      let capturedLoginText = '';
+      let hasLoggedIn = false;
+
+      const doLogin = async (nameStr) => {
+        if (hasLoggedIn) return;
+        
+        const raw = (nameStr || '').trim();
+        const clean = raw.replace(/my name is|i am|log in as|login|log in|name is|hello|hi/gi, '').trim();
+        const targetName = clean || raw;
+        
+        if (!targetName || targetName.length < 1) {
+          state.isLoginListening = false;
+          triggerValidationError("I didn't hear your name. Please tap Voice Login and speak your name clearly (e.g. 'Monika').");
+          return;
+        }
+
+        if (!/[a-zA-Z]/.test(targetName) || /^\d+$/.test(targetName)) {
+          state.isLoginListening = false;
+          triggerValidationError("Invalid name! Only letters/names (strings) are allowed. Numbers/integers cannot be used for login.");
+          return;
+        }
+
+        hasLoggedIn = true;
+        state.isLoginListening = false;
+        
+        const finalN = targetName.charAt(0).toUpperCase() + targetName.slice(1);
+        state.userName = finalN;
+        state.isUserLoggedIn = true;
+        localStorage.setItem('userName', finalN);
+        localStorage.setItem('isUserLoggedIn', 'true');
+        render();
+        playAudio('success');
+        speak(`Welcome ${finalN}! Your account has been saved.`);
+        await saveUserToDatabase(finalN);
+      };
+
+      const rec = new SR();
+      rec.lang = (state.language && state.language !== 'tcy-IN') ? state.language : 'en-US';
+      rec.continuous = false;
+      rec.interimResults = true;
+
+      rec.onstart = () => {
+        state.isLoginListening = true;
+      };
+
+      rec.onresult = (e) => {
+        let rawText = '';
+        for (let i = 0; i < e.results.length; i++) {
+          rawText += e.results[i][0].transcript;
+        }
+        if (rawText.trim()) {
+          capturedLoginText = rawText.trim();
+        }
+        const liveEl = document.getElementById('voice-login-transcript-box');
+        if (liveEl) liveEl.innerText = capturedLoginText ? `You said: "${capturedLoginText}"` : '';
+
+        if (e.results[e.results.length - 1].isFinal && capturedLoginText) {
+          try { rec.stop(); } catch(err){}
+          doLogin(capturedLoginText);
+        }
+      };
+
+      rec.onerror = (err) => {
+        console.error("Speech Login Error:", err);
+        state.isLoginListening = false;
+        if (!hasLoggedIn) {
+          if (capturedLoginText) {
+            doLogin(capturedLoginText);
+          } else {
+            if (err.error === 'no-speech') {
+              state.validationError = "I didn't hear your name. Please tap Voice Login and speak your name clearly.";
+            } else if (err.error === 'not-allowed') {
+              state.validationError = "Microphone access is blocked in browser settings. Please allow mic access.";
+            } else {
+              state.validationError = "Voice recognition error: " + (err.error || "failed") + ". Please try speaking again.";
+            }
+            render();
+          }
+        }
+      };
+
+      rec.onend = () => {
+        state.isLoginListening = false;
+        if (!hasLoggedIn) {
+          if (capturedLoginText) {
+            doLogin(capturedLoginText);
+          } else {
+            render();
+          }
+        }
+      };
+
+      try { rec.start(); } catch(e) { state.isLoginListening = false; render(); }
+    }
+
+    async function handleSimpleLogin(e) {
+      if (e) e.preventDefault();
+      const val = (document.getElementById('home-username-input')?.value || '').trim();
+      if (!val) return triggerValidationError("Please enter your name to log in!");
+      if (!/[a-zA-Z]/.test(val) || /^\d+$/.test(val)) {
+        return triggerValidationError("Invalid name! Only letters/names (strings) are allowed. Numbers/integers cannot be used for login.");
+      }
+      state.userName = val; state.isUserLoggedIn = true;
+      localStorage.setItem('userName', val); localStorage.setItem('isUserLoggedIn', 'true');
+      await saveUserToDatabase(val);
+      speak(`Welcome, ${val}! Your user account has been saved in SQLite database.`);
+      render();
+    }
+    function handleSimpleLogout() { state.isUserLoggedIn = false; localStorage.setItem('isUserLoggedIn', 'false'); render(); }
+
+    let activeRecognitionInstance = null;
+
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Speech recognition is not supported in this browser. Please use Chrome or Edge.");
+      
+      if (state.isListening) {
+        if (activeRecognitionInstance) {
+          try { activeRecognitionInstance.stop(); } catch(e){}
+        }
+        state.isListening = false;
+        render();
+        return;
+      }
+
+      let capturedSpeech = '';
+      const rec = new SR();
+      activeRecognitionInstance = rec;
+      rec.lang = state.language === 'tcy-IN' ? 'kn-IN' : state.language;
+      rec.continuous = false;
+      rec.interimResults = true;
+
+      rec.onstart = () => {
+        state.isListening = true;
+        state.transcript = 'Listening... Speak now!';
+        playAudio('listening');
+        render();
+      };
+
+      rec.onresult = (e) => {
+        let fullText = '';
+        for (let i = 0; i < e.results.length; i++) {
+          fullText += e.results[i][0].transcript;
+        }
+        capturedSpeech = fullText.trim();
+        state.transcript = capturedSpeech;
+        const box = document.getElementById('live-transcript-box');
+        if (box) box.innerText = capturedSpeech ? `You said: "${capturedSpeech}"` : '';
+      };
+
+      rec.onerror = (err) => {
+        console.error("Mic Error:", err);
+        state.isListening = false;
+        if (err.error === 'no-speech') {
+          state.responseMsg = "I didn't hear anything. Please press the microphone button and try again.";
+        } else if (err.error === 'not-allowed') {
+          state.responseMsg = "Microphone access is blocked in browser settings. Please allow mic access.";
+        } else {
+          state.responseMsg = "Microphone error detected: " + (err.error || "Speech error");
+        }
+        render();
+      };
+
+      rec.onend = () => {
+        state.isListening = false;
+        activeRecognitionInstance = null;
+        const textToProcess = (capturedSpeech || '').trim();
+        if (textToProcess && textToProcess !== 'Listening... Speak now!') {
+          processCmd(textToProcess);
+        } else {
+          render();
+        }
+      };
+
+      try {
+        rec.start();
+      } catch(e) {
+        console.error("Rec start error:", e);
+        state.isListening = false;
+        render();
+      }
+    }
+
+    function startVoiceAddReminder() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Speech recognition not supported.");
+      let captured = '';
+      const rec = new SR();
+      rec.lang = state.language === 'tcy-IN' ? 'kn-IN' : state.language;
+      rec.onstart = () => { state.isReminderListening = true; playAudio('listening'); render(); };
+      rec.onresult = (e) => {
+        let full = '';
+        for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript;
+        captured = full.trim();
+      };
+      rec.onend = () => { state.isReminderListening = false; if (captured) processCmd(captured); else render(); };
+      rec.start();
+    }
+
+    async function processCmd(cmd) {
+      state.searchQuery = ''; state.responseMsg = "Processing command..."; render();
+      try {
+        const res = await fetch('/api/voice/process', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ command: cmd, lang: state.language }) });
+        if (res.ok) {
+          const r = await res.json();
+          state.responseMsg = r.speech_response;
+          speak(r.speech_response);
+          playAudio('success');
+          if (r.action === 'call_contact' && r.data) {
+            state.activeCall = {
+              name: r.data.contact_name || r.data.target || "Contact",
+              phone: r.data.phone || "Emergency Line",
+              relation: r.data.relation || ""
+            };
+            state.activeTab = 'voice';
+          } else if (r.action === 'open_tab' && r.data?.tab) {
+            state.activeTab = r.data.tab;
+            if (r.data.tab === 'db') fetchAllDb();
+            if (r.data.tab === 'reminders') readAllRemindersVoice();
+          } else if (r.action === 'open_app' && r.data?.url) {
+            state.activeTab = 'apps';
+            try {
+              window.open(r.data.url, '_blank');
+            } catch(e) {}
+          } else if (r.action === 'start_timer' && r.data?.total_seconds) {
+            state.timerSeconds = r.data.total_seconds;
+            state.isTimerRunning = true;
+            state.activeTab = 'timer';
+          } else if (r.action === 'trigger_sos') {
+            startSos();
+          } else if (r.action === 'add_reminder') {
+            state.activeTab = 'reminders';
+            await fetchReminders();
+            await fetchAllDb();
+          } else if (r.action === 'read_reminders') {
+            state.activeTab = 'reminders';
+            readAllRemindersVoice();
+          }
+        }
+      } catch(e) {
+        state.responseMsg = `[${state.language}] I heard: ${cmd}`;
+        speak(state.responseMsg);
+      }
+      render();
+    }
+
+    async function fetchReminders() { try { const r = await fetch('/api/reminders'); if (r.ok) { state.reminders = await r.json(); render(); } } catch(e){} }
+    async function fetchContacts() { try { const r = await fetch('/api/contacts'); if (r.ok) { state.contacts = await r.json(); render(); } } catch(e){} }
+    async function fetchAllDb() { try { const r = await fetch('/api/db/all'); if (r.ok) { state.dbData = await r.json(); render(); } } catch(e){} }
+    async function fetchSettings() {
+      try {
+        const r = await fetch('/api/settings');
+        if (r.ok) {
+          const d = await r.json();
+          if (d.theme) state.theme = d.theme; if (d.fontSize) state.fontSize = d.fontSize; if (d.language) state.language = d.language; if (d.voiceSpeed) state.voiceSpeed = parseFloat(d.voiceSpeed);
+          document.body.className = `theme-${state.theme} font-${state.fontSize}`; render();
+        }
+      } catch(e){}
+    }
+
+    async function saveSetting(k, v) {
+      state[k] = v; document.body.className = `theme-${state.theme} font-${state.fontSize}`; render();
+      try { await fetch('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ [k]: v }) }); fetchAllDb(); } catch(e){}
+    }
+
+    async function handleAddReminderSubmit(e) {
+      e.preventDefault(); state.validationError = '';
+      const f = e.target, title = f.title.value.trim(), time = f.time.value.trim(), category = f.category.value, dosage = f.dosage.value.trim(), date = (f.date?.value || getTodayIsoString()).trim();
+      if (!title || title.length < 2) return triggerValidationError("Title must be at least 2 characters.");
+      if (!time) return triggerValidationError("Please select a valid time.");
+      try {
+        const r = await fetch('/api/reminders', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ title, time, category, dosage, date }) });
+        if (!r.ok) return triggerValidationError((await r.json()).error || "Save error");
+        fetchReminders(); fetchAllDb(); state.showAddModal = false; speak(`Reminder for ${title} on ${getFriendlyDateLabel(date)} at ${time} saved successfully.`); f.reset(); render();
+      } catch(e){}
+    }
+
+    async function handleAddDbReminder(e) {
+      e.preventDefault(); state.validationError = '';
+      const f = e.target, title = f.title.value.trim(), time = f.time.value.trim(), category = f.category.value, dosage = f.dosage.value.trim(), date = (f.date?.value || getTodayIsoString()).trim();
+      if (!title || title.length < 2) return triggerValidationError("Title must be at least 2 characters.");
+      try {
+        const r = await fetch('/api/reminders', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ title, time, category, dosage, date }) });
+        if (!r.ok) {
+          const errData = await r.json().catch(() => ({}));
+          return triggerValidationError(errData.error || "Save error occurred.");
+        }
+        await fetchReminders();
+        await fetchAllDb();
+        speak(`Reminder for ${title} added directly to database.`);
+        f.reset();
+        render();
+      } catch(e) {
+        console.error("Add DB Reminder Error:", e);
+        triggerValidationError("Connection error: Unable to reach backend server.");
+      }
+    }
+
+    async function handleAddDbContact(e) {
+      e.preventDefault(); state.validationError = '';
+      const f = e.target, name = f.name.value.trim(), relation = f.relation.value.trim(), phone = f.phone.value.trim();
+      if (!name || !phone) return triggerValidationError("Name and valid phone number required.");
+      try {
+        const r = await fetch('/api/contacts', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ name, relation, phone }) });
+        if (!r.ok) {
+          const errData = await r.json().catch(() => ({}));
+          return triggerValidationError(errData.error || "Save error occurred.");
+        }
+        await fetchContacts();
+        await fetchAllDb();
+        speak(`Contact ${name} added directly to database.`);
+        f.reset();
+        render();
+      } catch(e) {
+        console.error("Add DB Contact Error:", e);
+        triggerValidationError("Connection error: Unable to reach backend server.");
+      }
+    }
+
+    function getFilteredReminders() {
+      const todayStr = getTodayIsoString();
+      const tomorrowStr = getTomorrowIsoString();
+      const now = new Date();
+      const next7 = new Date(now); next7.setDate(next7.getDate() + 7);
+      const next7Str = `${next7.getFullYear()}-${String(next7.getMonth() + 1).padStart(2, '0')}-${String(next7.getDate()).padStart(2, '0')}`;
+
+      if (state.reminderFilter === 'today') {
+        return state.reminders.filter(r => !r.date || r.date === todayStr);
+      }
+      if (state.reminderFilter === 'tomorrow') {
+        return state.reminders.filter(r => r.date === tomorrowStr);
+      }
+      if (state.reminderFilter === 'next7') {
+        return state.reminders.filter(r => (!r.date || r.date >= todayStr) && r.date <= next7Str);
+      }
+      if (state.reminderFilter === 'custom' && state.customFilterDate) {
+        return state.reminders.filter(r => r.date === state.customFilterDate);
+      }
+      return state.reminders;
+    }
+
+    function filteredRemindersCount(filterType) {
+      const todayStr = getTodayIsoString();
+      const tomorrowStr = getTomorrowIsoString();
+      const now = new Date();
+      const next7 = new Date(now); next7.setDate(next7.getDate() + 7);
+      const next7Str = `${next7.getFullYear()}-${String(next7.getMonth() + 1).padStart(2, '0')}-${String(next7.getDate()).padStart(2, '0')}`;
+
+      if (filterType === 'today') return state.reminders.filter(r => !r.date || r.date === todayStr).length;
+      if (filterType === 'tomorrow') return state.reminders.filter(r => r.date === tomorrowStr).length;
+      if (filterType === 'next7') return state.reminders.filter(r => (!r.date || r.date >= todayStr) && r.date <= next7Str).length;
+      return state.reminders.length;
+    }
+
+    function startSos() {
+      state.showSosCountdown = true; state.sosCountdown = 5; playAudio('siren'); render();
+      const inv = setInterval(() => {
+        state.sosCountdown--;
+        if (state.sosCountdown > 0) playAudio('siren');
+        else { clearInterval(inv); state.showSosCountdown = false; speak("Emergency Alert Broadcasted!"); }
+        render();
+      }, 1000);
+    }
+
+    let alarmVoiceCounter = 0;
+    setInterval(() => {
+      state.currentTime = new Date();
+      const cTime = document.getElementById('clock-time-val'), cDate = document.getElementById('clock-date-val');
+      if (cTime) cTime.innerText = state.currentTime.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+      if (cDate) cDate.innerText = state.currentTime.toLocaleDateString(state.language, {weekday:'short', month:'short', day:'numeric'});
+
+      const h = String(state.currentTime.getHours()).padStart(2, '0'), m = String(state.currentTime.getMinutes()).padStart(2, '0'), nowTimeStr = `${h}:${m}`;
+      const nowDateIso = getTodayIsoString();
+
+      state.reminders.forEach(r => {
+        const isTodayOrEmptyDate = !r.date || r.date === nowDateIso;
+        if (r.time === nowTimeStr && isTodayOrEmptyDate && !r.is_completed && (!state.activeAlarm || state.activeAlarm.id !== r.id)) {
+          state.activeAlarm = r; alarmVoiceCounter = 0; render();
+        }
+      });
+
+      if (state.activeAlarm) {
+        alarmVoiceCounter++;
+        if (alarmVoiceCounter % 5 === 1) { playAudio('alarm'); speak(`Attention! It is time for your medicine: ${state.activeAlarm.title}! Please take your pill now.`); }
+      }
+
+      if (state.isTimerRunning && state.timerSeconds > 0) {
+        state.timerSeconds--;
+        const tVal = document.getElementById('timer-display-val'); if (tVal) tVal.innerText = fmtSec(state.timerSeconds);
+        if (state.timerSeconds === 0) { state.isTimerRunning = false; playAudio('alarm'); speak("Timer Finished!"); alert("🔔 TIME'S UP!"); render(); }
+      }
+    }, 1000);
+
+    function fmtSec(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+    function render() {
+      const t = TRANSLATIONS[state.language] || TRANSLATIONS['en-US'], app = document.getElementById('app');
+
+      if (!state.isUserLoggedIn) {
+        app.innerHTML = `
+          <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:transparent;">
+            <div style="background:rgba(255, 255, 255, 0.94); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:3.5px solid var(--accent-blue); border-radius:32px; padding:48px 40px; width:100%; max-width:500px; box-shadow:0 20px 50px rgba(0,0,0,0.25); text-align:center;">
+              <div style="font-size:72px; margin-bottom:16px;">🎙️</div>
+              <h1 style="font-size:36px; font-weight:900; color:var(--text-main); margin-bottom:8px;">Senior Voice Assistant</h1>
+              <div style="font-size:20px; color:var(--text-muted); font-weight:700; margin-bottom:28px;">Simple • Smart • Safe Accessibility Portal</div>
+              ${state.validationError ? `<div style="background:#fee2e2; border:2.5px solid #ef4444; color:#991b1b; padding:16px; border-radius:16px; font-size:18px; font-weight:800; margin-bottom:24px;">${state.validationError}</div>` : ''}
+              <div style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:2.5px solid var(--accent-blue); border-radius:20px; padding:20px; margin-bottom:24px;">
+                <button type="button" onclick="startVoiceLogin()" style="width:100%; background:${state.isLoginListening ? '#ef4444' : 'var(--accent-blue)'}; color:white; border:none; padding:18px; border-radius:16px; font-size:22px; font-weight:900; cursor:pointer; box-shadow:var(--shadow-md); display:flex; align-items:center; justify-content:center; gap:12px;">
+                  <span>🎙️</span><span>${state.isLoginListening ? 'Listening... Speak Your Name Now!' : 'Voice Login'}</span>
+                </button>
+                <div id="voice-login-transcript-box" style="margin-top:10px; font-size:18px; font-weight:800; color:var(--accent-blue);"></div>
+                <div style="margin-top:6px; font-size:16px; font-weight:700; color:var(--text-muted);">Tap the microphone and say e.g. <i>"Monika"</i></div>
+              </div>
+              <div style="display:flex; align-items:center; margin-bottom:24px;"><div style="flex:1; height:2px; background:var(--border-color);"></div><span style="padding:0 14px; font-size:16px; font-weight:800; color:var(--text-muted);">OR TYPE BELOW</span><div style="flex:1; height:2px; background:var(--border-color);"></div></div>
+              <form onsubmit="handleSimpleLogin(event)" style="display:flex; flex-direction:column; gap:20px;">
+                <div style="text-align:left;">
+                  <label style="font-size:18px; font-weight:800; display:block; margin-bottom:8px; color:var(--text-main);">Enter User Name:</label>
+                  <input id="home-username-input" type="text" class="form-input" placeholder="Type your name here..." value="${state.userName}" required style="width:100%; font-size:22px; padding:14px 18px; border-radius:16px; background:#ffffff; color:#000000; border:2.5px solid var(--accent-blue);" />
+                </div>
+                <button type="submit" class="btn-primary" style="padding:18px; font-size:22px; font-weight:900; border-radius:16px; box-shadow:var(--shadow-md);">🔒 Log In</button>
+              </form>
+            </div>
+          </div>
+        `; return;
+      }
+
+      const query = (state.searchQuery || '').trim().toLowerCase();
+      let mRem = query ? state.reminders.filter(r => r.title.toLowerCase().includes(query) || r.time.includes(query) || r.category.toLowerCase().includes(query)) : [];
+      let mApp = query ? ALL_APPS.filter(a => a.name.toLowerCase().includes(query) || a.category.toLowerCase().includes(query)) : [];
+      let mCnt = query ? state.contacts.filter(c => c.name.toLowerCase().includes(query) || c.relation.toLowerCase().includes(query) || c.phone.includes(query)) : [];
+
+      let tabContent = '';
+      if (state.activeTab === 'voice') {
+        tabContent = `
+          <div class="card-module">
+            <div class="module-header"><h2 class="module-title">${t.tabVoice}</h2></div>
+            <div class="voice-hub-container">
+              ${state.activeCall ? `
+                <div style="width:100%; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:white; border-radius:24px; padding:28px 20px; text-align:center; box-shadow:0 12px 30px rgba(16, 185, 129, 0.35); margin-bottom:20px; border:3px solid #047857;">
+                  <div style="font-size:48px; margin-bottom:8px;">📞 🎙️</div>
+                  <div style="font-size:16px; font-weight:800; text-transform:uppercase; letter-spacing:1.5px; opacity:0.9;">Voice Hub Active Call</div>
+                  <h3 style="font-size:32px; font-weight:900; margin:8px 0 4px 0; color:#ffffff;">Calling ${state.activeCall.name}...</h3>
+                  <div style="font-size:20px; font-weight:700; opacity:0.95; margin-bottom:18px;">${state.activeCall.relation ? state.activeCall.relation + ' • ' : ''}📱 ${state.activeCall.phone}</div>
+                  <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+                    <button onclick="speak('Call connected with ' + state.activeCall.name); alert('🟢 Voice Call Connected to ' + state.activeCall.name + ' (' + state.activeCall.phone + ')');" style="background:#ffffff; color:#059669; border:none; padding:12px 24px; border-radius:14px; font-size:18px; font-weight:900; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.15);">🟢 Connect Call</button>
+                    <button onclick="speak('Call ended.'); state.activeCall = null; render();" style="background:#ef4444; color:white; border:none; padding:12px 24px; border-radius:14px; font-size:18px; font-weight:900; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.15);">🔴 End Call</button>
+                  </div>
+                </div>
+              ` : ''}
+              <div class="mic-button-outer"><div class="mic-pulse-ring ${state.isListening ? 'active' : ''}"></div><button class="mic-main-btn ${state.isListening ? 'listening' : ''}" onclick="toggleMic()">🎙️</button></div>
+              <div class="mic-status-badge">${state.isListening ? t.listeningNow : t.tapToSpeak}</div>
+              <div id="live-transcript-box" style="font-size:22px; font-weight:700; color:var(--text-muted);">${state.transcript ? `${t.youSaid}: "${state.transcript}"` : ''}</div>
+              <div class="response-box">
+                <div class="response-header"><span>${t.assistantResponseTitle}</span>${state.isSpeaking ? `<span>${t.speaking}</span>` : ''}</div>
+                <div class="response-text">${state.responseMsg}</div>
+                <button class="speak-again-btn" onclick="speak(state.responseMsg)">${t.listenAgain}</button>
+              </div>
+              <div style="width:100%;">
+                <div class="quick-chips-title">${t.tryAsking}</div>
+                <div class="chips-grid">
+                  <button class="chip-btn" onclick="processCmd('Open Instagram')">📸 "Open Instagram"</button>
+                  <button class="chip-btn" onclick="processCmd('Open Facebook')">📘 "Open Facebook"</button>
+                  <button class="chip-btn" onclick="processCmd('Remind me for Doctor Appointment tomorrow at 10:00 AM')">🩺 "Doctor Appointment tomorrow 10 AM"</button>
+                  <button class="chip-btn" onclick="processCmd('Remind me for Evening Walk at 6:00 PM')">🏃 "Evening Walk 6 PM"</button>
+                  <button class="chip-btn" onclick="processCmd('Remind me to take Blood Test in 3 days at 9:00 AM')">🧪 "Blood Test in 3 days 9 AM"</button>
+                  <button class="chip-btn" onclick="processCmd('What time is it?')">${t.chipTime}</button>
+                  <button class="chip-btn" onclick="processCmd('Set timer for 5 minutes')">${t.chipTimer}</button>
+                  <button class="chip-btn" onclick="processCmd('Open WhatsApp')">${t.chipWhatsapp}</button>
+                  <button class="chip-btn" onclick="processCmd('Read my reminders')">💊 "Read my reminders"</button>
+                  <button class="chip-btn" onclick="processCmd('Call Monika')">📞 "Call Monika"</button>
+                  <button class="chip-btn" onclick="processCmd('Emergency')">${t.chipSos}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'reminders') {
+        const displayedReminders = getFilteredReminders();
+        const todayIso = getTodayIsoString();
+        tabContent = `
+          <div class="card-module">
+            <div class="module-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+              <h2 class="module-title">${t.remindersTitle}</h2>
+              <div style="display:flex; gap:12px;">
+                <button class="btn-primary" style="padding:12px 24px; background:var(--accent-purple); color:white; font-size:20px; font-weight:800;" onclick="readAllRemindersVoice()">🔊 Read All Reminders Out Loud</button>
+                <button class="btn-primary" style="padding:12px 24px;" onclick="state.showAddModal=true; state.validationError=''; render();">${t.addReminder}</button>
+              </div>
+            </div>
+            ${state.validationError ? `<div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:16px; border-radius:14px; font-size:20px; font-weight:800; margin-bottom:20px;">${state.validationError}</div>` : ''}
+            <div style="background:linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border:3px solid var(--accent-blue); padding:28px; border-radius:24px; margin-bottom:28px; box-shadow:var(--shadow-md);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:20px;">
+                <div>
+                  <h3 style="font-size:26px; font-weight:900; color:var(--accent-blue); margin:0 0 6px 0;">🎙️ Speak to Set Date-Based Reminder (No Typing Required)</h3>
+                  <div style="font-size:18px; font-weight:700; color:var(--text-muted);">Tap mic and say e.g. <i>"Doctor Appointment tomorrow at 10 AM"</i> or <i>"Blood test in 3 days at 9 AM"</i></div>
+                </div>
+                <button onclick="startVoiceAddReminder()" style="background:${state.isReminderListening ? '#ef4444' : 'var(--accent-blue)'}; color:white; border:none; padding:16px 28px; border-radius:20px; font-size:22px; font-weight:900; cursor:pointer; box-shadow:var(--shadow-md); display:flex; align-items:center; gap:10px;">
+                  <span>🎙️</span><span>${state.isReminderListening ? 'Listening... Speak Now!' : 'Speak Medicine, Date & Time'}</span>
+                </button>
+              </div>
+              <h4 style="font-size:20px; font-weight:800; color:var(--text-main); margin-bottom:12px;">Or Type Manually Below:</h4>
+              <form onsubmit="handleAddReminderSubmit(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; align-items:end;">
+                <div><label style="font-size:18px; font-weight:700;">Medicine / Appointment:</label><input class="form-input" name="title" required placeholder="e.g. Blood Pressure Pill" style="width:100%; font-size:20px; padding:12px; background:#ffffff; color:#000000;" /></div>
+                <div><label style="font-size:18px; font-weight:700;">Date (YYYY-MM-DD):</label><input class="form-input" type="date" name="date" required value="${todayIso}" style="width:100%; font-size:20px; padding:12px; background:#ffffff; color:#000000;" /></div>
+                <div><label style="font-size:18px; font-weight:700;">Time (HH:MM):</label><input class="form-input" type="time" name="time" required value="09:00" style="width:100%; font-size:20px; padding:12px; background:#ffffff; color:#000000;" /></div>
+                <div>
+                  <label style="font-size:18px; font-weight:700;">Category:</label>
+                  <select class="form-input" name="category" style="width:100%; font-size:20px; padding:12px; background:#ffffff; color:#000000;">
+                    <option value="Medicine">💊 Medicine</option><option value="Appointment">🩺 Doctor Appointment</option><option value="Activity">🏃 Daily Activity</option>
+                  </select>
+                </div>
+                <div><label style="font-size:18px; font-weight:700;">Dosage / Details:</label><input class="form-input" name="dosage" placeholder="e.g. 1 Tablet after meal" style="width:100%; font-size:20px; padding:12px; background:#ffffff; color:#000000;" /></div>
+                <button type="submit" class="btn-primary" style="padding:16px; font-size:22px; width:100%;">💾 Save Reminder</button>
+              </form>
+            </div>
+
+            <div style="background:var(--bg-primary); border:2.5px solid var(--accent-blue); padding:18px 24px; border-radius:20px; margin-bottom:24px; box-shadow:var(--shadow-sm);">
+              <div style="font-size:20px; font-weight:900; color:var(--accent-blue); margin-bottom:12px;">📅 Calendar & Date Filter Options:</div>
+              <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                <button class="filter-pill ${state.reminderFilter==='all'?'active':''}" onclick="state.reminderFilter='all'; render();">📅 All Dates (${state.reminders.length})</button>
+                <button class="filter-pill ${state.reminderFilter==='today'?'active':''}" onclick="state.reminderFilter='today'; render();">☀️ Today (${filteredRemindersCount('today')})</button>
+                <button class="filter-pill ${state.reminderFilter==='tomorrow'?'active':''}" onclick="state.reminderFilter='tomorrow'; render();">🌅 Tomorrow (${filteredRemindersCount('tomorrow')})</button>
+                <button class="filter-pill ${state.reminderFilter==='next7'?'active':''}" onclick="state.reminderFilter='next7'; render();">🗓️ Next 7 Days (${filteredRemindersCount('next7')})</button>
+                <div style="display:inline-flex; align-items:center; gap:8px; background:var(--bg-card); padding:6px 14px; border-radius:14px; border:2px solid var(--border-color);">
+                  <span style="font-size:16px; font-weight:800;">📆 Select Date:</span>
+                  <input type="date" value="${state.customFilterDate || todayIso}" onchange="state.reminderFilter='custom'; state.customFilterDate=this.value; render();" style="font-size:16px; padding:6px 10px; border-radius:8px; border:1px solid #ccc; background:#ffffff; color:#000000;" />
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+              <h3 style="font-size:24px; font-weight:800; margin:0;">📋 Saved Reminders List (${displayedReminders.length}):</h3>
+              <button onclick="readAllRemindersVoice()" style="background:var(--accent-green); color:white; border:none; padding:10px 18px; border-radius:12px; font-size:18px; font-weight:800; cursor:pointer;">🔊 Listen All</button>
+            </div>
+            <div class="reminders-grid">
+              ${displayedReminders.length ? displayedReminders.map(r => `
+                <div class="reminder-card ${r.is_completed ? 'completed' : ''}">
+                  <div>
+                    <div class="reminder-header">
+                      <span class="category-badge">${r.category}</span>
+                      <span class="category-badge" style="background:var(--accent-purple); color:white;">📅 ${getFriendlyDateLabel(r.date)}</span>
+                      <span class="reminder-time">⏰ ${r.time}</span>
+                    </div>
+                    <div class="reminder-title">${r.title}</div>
+                    <div class="reminder-dosage">${r.dosage ? '📌 ' + r.dosage : ''}</div>
+                    <div style="font-size:15px; color:var(--text-muted); font-weight:700; margin-top:6px;">📆 Date: <code>${r.date || todayIso}</code></div>
+                  </div>
+                  <div class="reminder-actions" style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button onclick="speakSingleReminder(${JSON.stringify(r).replace(/"/g, '&quot;')})" style="background:var(--accent-blue); color:white; border:none; padding:10px 14px; border-radius:10px; font-size:16px; font-weight:800; cursor:pointer;">🔊 Listen</button>
+                    <button class="btn-complete" onclick="toggleRem(${r.id})">${r.is_completed ? t.markActive : t.markTaken}</button>
+                    <button class="btn-delete" onclick="delRem(${r.id})">🗑️</button>
+                  </div>
+                </div>
+              `).join('') : `<div style="grid-column:1/-1; background:var(--bg-card); padding:30px; border-radius:20px; text-align:center; font-size:20px; font-weight:700; color:var(--text-muted);">No reminders found for the selected calendar date.</div>`}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'timer') {
+        tabContent = `
+          <div class="card-module">
+            <div class="module-header"><h2 class="module-title">${t.timerTitle}</h2></div>
+            <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:28px;">
+              <div style="width:240px; height:240px; border-radius:50%; border:10px solid ${state.isTimerRunning ? 'var(--accent-blue)' : 'var(--border-color)'}; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--bg-primary);">
+                <div id="timer-display-val" style="font-size:64px; font-weight:900;">${fmtSec(state.timerSeconds)}</div>
+                <div style="font-size:18px; font-weight:700; color:var(--text-muted);">${state.isTimerRunning ? '⏱️ Ticking...' : 'PAUSED'}</div>
+              </div>
+              <div style="display:flex; gap:16px;">
+                ${state.timerSeconds > 0 ? `<button class="btn-primary" style="padding:16px 32px;" onclick="state.isTimerRunning=!state.isTimerRunning; render();">${state.isTimerRunning ? t.pauseTimerBtn : t.startTimerBtn}</button>` : ''}
+                <button class="btn-secondary" style="padding:16px 28px;" onclick="state.timerSeconds=0; state.isTimerRunning=false; render();">${t.resetTimerBtn}</button>
+              </div>
+              <div style="width:100%; max-width:700px;">
+                <h3>${t.presetsLabel}</h3>
+                <div style="display:flex; gap:12px; justify-center; flex-wrap:wrap; margin-top:12px;">
+                  <button class="btn-option" onclick="state.timerSeconds=60; state.isTimerRunning=true; render();">⏱️ 1 Min</button>
+                  <button class="btn-option" onclick="state.timerSeconds=180; state.isTimerRunning=true; render();">⏱️ 3 Mins</button>
+                  <button class="btn-option" onclick="state.timerSeconds=300; state.isTimerRunning=true; render();">⏱️ 5 Mins</button>
+                  <button class="btn-option" onclick="state.timerSeconds=600; state.isTimerRunning=true; render();">⏱️ 10 Mins</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'emergency') {
+        tabContent = `
+          <div class="card-module">
+            <div class="module-header"><h2 class="module-title">${t.emergencyTitle}</h2></div>
+            <div class="emergency-banner">
+              <h3 style="font-size:32px; color:var(--accent-red);">${t.needHelp}</h3>
+              <p style="font-size:22px; margin:10px 0;">${t.emergencyDesc}</p>
+              <button class="sos-big-btn" onclick="startSos()">🚨 SOS</button>
+            </div>
+            <h3>${t.contactsTitle}</h3>
+            <div class="contacts-grid" style="margin-top:16px;">
+              ${state.contacts.map(c => `
+                <div class="contact-card">
+                  <div><div style="font-size:22px; font-weight:800;">${c.name}</div><div style="color:var(--text-muted);">${c.relation}</div><div>📞 ${c.phone}</div></div>
+                  <button class="call-btn" onclick="speak('Calling ${c.name} at ${c.phone} now.'); alert('Calling ${c.name} (${c.phone})...');">📞 Call</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'apps') {
+        tabContent = `
+          <div class="card-module">
+            <div class="module-header"><h2 class="module-title">${t.tabApps}</h2></div>
+            <div class="launcher-grid">
+              ${ALL_APPS.map(a => `<a href="${a.url}" target="_blank" class="launcher-card"><div class="launcher-icon" style="background:${a.color}">${a.icon}</div><span class="launcher-label">${a.name}</span></a>`).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'db') {
+        const db = state.dbData || { users:[], reminders:[], emergency_contacts:[], settings:[] };
+        const todayIso = getTodayIsoString();
+        tabContent = `
+          <div class="card-module">
+            <div class="module-header">
+              <h2 class="module-title">${t.dbTitle}</h2>
+              <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <button class="btn-primary" style="padding:10px 20px;" onclick="fetchAllDb()">🔄 Refresh Database Tables</button>
+              </div>
+            </div>
+            <div style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border:3px solid var(--accent-green); padding:16px 24px; border-radius:20px; margin-bottom:24px; box-shadow:var(--shadow-sm);">
+              <h3 style="font-size:22px; font-weight:900; color:#166534; margin:0 0 4px 0;">🗄️ SQLite Database File: <code>voice_assistant.db</code></h3>
+              <div style="font-size:16px; font-weight:700; color:#15803d;">📁 Location: <code>backend/voice_assistant.db</code></div>
+            </div>
+            ${state.validationError ? `<div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:16px; border-radius:14px; font-size:20px; font-weight:800; margin-bottom:20px;">${state.validationError}</div>` : ''}
+            <div style="background:var(--bg-primary); border:2px dashed var(--accent-blue); padding:20px; border-radius:18px; margin-bottom:28px;">
+              <h3 style="font-size:24px; font-weight:800; margin-bottom:14px; color:var(--accent-blue);">➕ Insert New Entry Directly into SQLite Database</h3>
+              <div style="display:flex; gap:12px; margin-bottom:16px;">
+                <button class="filter-pill ${state.dbFormType==='reminder'?'active':''}" onclick="state.dbFormType='reminder'; state.validationError=''; render();">💊 Add Reminder</button>
+                <button class="filter-pill ${state.dbFormType==='contact'?'active':''}" onclick="state.dbFormType='contact'; state.validationError=''; render();">📞 Add Contact</button>
+              </div>
+              ${state.dbFormType === 'reminder' ? `
+                <form onsubmit="handleAddDbReminder(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; align-items:end;">
+                  <div><label style="font-size:16px; font-weight:700;">Reminder Title:</label><input class="form-input" name="title" required placeholder="e.g. Aspirin 100mg" style="width:100%; background:#ffffff; color:#000000;" /></div>
+                  <div><label style="font-size:16px; font-weight:700;">Date (YYYY-MM-DD):</label><input class="form-input" type="date" name="date" required value="${getTodayIsoString()}" style="width:100%; background:#ffffff; color:#000000;" /></div>
+                  <div><label style="font-size:16px; font-weight:700;">Time (HH:MM):</label><input class="form-input" type="time" name="time" required value="09:00" style="width:100%; background:#ffffff; color:#000000;" /></div>
+                  <div><label style="font-size:16px; font-weight:700;">Category:</label><select class="form-input" name="category" style="width:100%; background:#ffffff; color:#000000;"><option value="Medicine">Medicine</option><option value="Appointment">Appointment</option><option value="Activity">Activity</option></select></div>
+                  <div><label style="font-size:16px; font-weight:700;">Dosage / Details:</label><input class="form-input" name="dosage" placeholder="1 Tablet after meal" style="width:100%; background:#ffffff; color:#000000;" /></div>
+                  <button type="submit" class="btn-primary" style="padding:14px;">➕ Insert to SQLite DB</button>
+                </form>
+              ` : `
+                <form onsubmit="handleAddDbContact(event)" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;">
+                  <div><label style="font-size:16px; font-weight:700;">Contact Name:</label><input class="form-input" name="name" required placeholder="e.g. Daughter" style="width:100%; background:#ffffff; color:#000000;" /></div>
+                  <div><label style="font-size:16px; font-weight:700;">Relation:</label><input class="form-input" name="relation" required placeholder="e.g. Family" style="width:100%; background:#ffffff; color:#000000;" /></div>
+                  <div><label style="font-size:16px; font-weight:700;">Phone Number:</label><input class="form-input" name="phone" required placeholder="+1 555 123 4567" style="width:100%; background:#ffffff; color:#000000;" /></div>
+                  <button type="submit" class="btn-primary" style="padding:14px; background:var(--accent-red);">➕ Insert Contact to DB</button>
+                </form>
+              `}
+            </div>
+
+            <h3 style="font-size:24px; font-weight:800; margin:16px 0 10px 0;">👤 Table: users</h3>
+            <div style="overflow-x:auto; margin-bottom:24px;">
+              <table style="width:100%; border-collapse:collapse; background:var(--bg-primary); border:2px solid var(--border-color); font-size:18px;">
+                <thead><tr style="background:var(--accent-purple); color:white;"><th style="padding:10px;">ID</th><th style="padding:10px;">Username</th><th style="padding:10px;">Full Name</th><th style="padding:10px;">Created At</th></tr></thead>
+                <tbody>${db.users?.length ? db.users.map(u => `<tr style="border-bottom:1px solid var(--border-color); text-align:center;"><td style="padding:10px;">${u.id}</td><td style="padding:10px; font-weight:700;">${u.username}</td><td style="padding:10px;">${u.full_name}</td><td style="padding:10px;">${u.created_at || '-'}</td></tr>`).join('') : `<tr><td colspan="4" style="padding:20px; text-align:center;">No users registered yet.</td></tr>`}</tbody>
+              </table>
+            </div>
+
+            <h3 style="font-size:24px; font-weight:800; margin:16px 0 10px 0;">💊 Table: reminders</h3>
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; background:var(--bg-primary); border:2px solid var(--border-color); font-size:18px;">
+                <thead><tr style="background:var(--accent-blue); color:white;"><th style="padding:10px;">ID</th><th style="padding:10px;">Title</th><th style="padding:10px;">Date</th><th style="padding:10px;">Time</th><th style="padding:10px;">Category</th><th style="padding:10px;">Dosage</th><th style="padding:10px;">Action</th></tr></thead>
+                <tbody>${db.reminders?.length ? db.reminders.map(r => `<tr style="border-bottom:1px solid var(--border-color); text-align:center;"><td style="padding:10px;">${r.id}</td><td style="padding:10px; font-weight:700;">${r.title}</td><td style="padding:10px;"><code>${r.date || todayIso}</code></td><td style="padding:10px;">${r.time}</td><td style="padding:10px;">${r.category}</td><td style="padding:10px;">${r.dosage || '-'}</td><td style="padding:10px;"><button class="btn-delete" onclick="delRem(${r.id}); fetchAllDb();" style="padding:6px 12px; font-size:14px;">🗑️ Delete</button></td></tr>`).join('') : `<tr><td colspan="7" style="padding:20px; text-align:center; color:var(--text-muted);">No records in database.</td></tr>`}</tbody>
+              </table>
+            </div>
+
+            <h3 style="font-size:24px; font-weight:800; margin:24px 0 10px 0;">📞 Table: emergency_contacts</h3>
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; background:var(--bg-primary); border:2px solid var(--border-color); font-size:18px;">
+                <thead><tr style="background:var(--accent-red); color:white;"><th style="padding:10px;">ID</th><th style="padding:10px;">Name</th><th style="padding:10px;">Relation</th><th style="padding:10px;">Phone</th><th style="padding:10px;">Action</th></tr></thead>
+                <tbody>${db.emergency_contacts?.length ? db.emergency_contacts.map(c => `<tr style="border-bottom:1px solid var(--border-color); text-align:center;"><td style="padding:10px;">${c.id}</td><td style="padding:10px; font-weight:700;">${c.name}</td><td style="padding:10px;">${c.relation}</td><td style="padding:10px;">${c.phone}</td><td style="padding:10px;"><button class="btn-delete" onclick="delContact(${c.id});" style="padding:6px 12px; font-size:14px;">🗑️ Delete</button></td></tr>`).join('') : `<tr><td colspan="5" style="padding:20px; text-align:center; color:var(--text-muted);">No emergency contacts in database.</td></tr>`}</tbody>
+              </table>
+            </div>
+
+            <h3 style="font-size:24px; font-weight:800; margin:24px 0 10px 0;">⚙️ Table: settings</h3>
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; background:var(--bg-primary); border:2px solid var(--border-color); font-size:18px;">
+                <thead><tr style="background:var(--accent-green); color:white;"><th style="padding:10px;">Key</th><th style="padding:10px;">Value</th></tr></thead>
+                <tbody>${db.settings?.length ? db.settings.map(s => `<tr style="border-bottom:1px solid var(--border-color); text-align:center;"><td style="padding:10px; font-weight:700;">${s.key}</td><td style="padding:10px;">${s.value}</td></tr>`).join('') : `<tr><td colspan="2" style="padding:20px; text-align:center;">No settings found.</td></tr>`}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'settings') {
+        tabContent = `
+          <div class="card-module">
+            <div class="module-header"><h2 class="module-title">${t.settingsTitle}</h2></div>
+            <div class="settings-section">
+              <div class="setting-group">
+                <span class="setting-label">${t.langLabel}</span>
+                <div class="btn-group">
+                  <button class="btn-option ${state.language==='en-US'?'selected':''}" onclick="saveSetting('language','en-US')">🇺🇸 English</button>
+                  <button class="btn-option ${state.language==='te-IN'?'selected':''}" onclick="saveSetting('language','te-IN')">🇮🇳 తెలుగు</button>
+                  <button class="btn-option ${state.language==='kn-IN'?'selected':''}" onclick="saveSetting('language','kn-IN')">🇮🇳 ಕನ್ನಡ</button>
+                  <button class="btn-option ${state.language==='ml-IN'?'selected':''}" onclick="saveSetting('language','ml-IN')">🇮🇳 മലയാളം</button>
+                  <button class="btn-option ${state.language==='tcy-IN'?'selected':''}" onclick="saveSetting('language','tcy-IN')">🇮🇳 ತುಳು</button>
+                  <button class="btn-option ${state.language==='hi-IN'?'selected':''}" onclick="saveSetting('language','hi-IN')">🇮🇳 हिंदी</button>
+                </div>
+              </div>
+              <div class="setting-group">
+                <span class="setting-label">${t.themeLabel}</span>
+                <div class="btn-group">
+                  <button class="btn-option ${state.theme==='light-warm'?'selected':''}" onclick="saveSetting('theme','light-warm')">☀️ Soft Light</button>
+                  <button class="btn-option ${state.theme==='dark-contrast'?'selected':''}" onclick="saveSetting('theme','dark-contrast')">🌙 Dark Contrast</button>
+                  <button class="btn-option ${state.theme==='yellow-black'?'selected':''}" onclick="saveSetting('theme','yellow-black')">⚡ Yellow & Black</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      app.innerHTML = `
+        <header class="app-header">
+          <div class="brand-section"><div class="brand-icon">🎙️</div><div><h1 class="brand-title">${t.title}</h1><div class="brand-subtitle">${t.subtitle}</div></div></div>
+          <div style="position:relative; flex:1; max-width:440px; margin:0 15px;">
+            <input id="global-search-input" type="text" class="form-input" placeholder="${t.searchPlaceholder || '🔍 Search reminders, apps...'}" value="${state.searchQuery}" oninput="state.searchQuery=this.value; render();" style="width:100%; font-size:18px; padding:12px 20px 12px 42px; border-radius:30px; background:#ffffff; color:#000000; border:2.5px solid var(--accent-blue);" />
+            <span style="position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:20px;">🔍</span>
+            ${state.searchQuery ? `<button onclick="state.searchQuery=''; render();" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; font-size:18px; cursor:pointer;">❌</button>` : ''}
+          </div>
+          <div class="header-right">
+            <div style="display:flex; align-items:center; gap:10px; background:var(--bg-primary); border:2.5px solid var(--accent-green); padding:8px 16px; border-radius:16px;">
+              <span style="font-size:18px; font-weight:800; color:var(--text-main);">👤 Welcome, ${state.userName}!</span>
+              <button onclick="handleSimpleLogout()" style="background:#ef4444; color:white; border:none; padding:8px 14px; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer;">Logout</button>
+            </div>
+            <select onchange="saveSetting('language', this.value)" style="padding:10px 14px; font-size:18px; font-weight:800; border-radius:12px;">
+              <option value="en-US" ${state.language==='en-US'?'selected':''}>🇺🇸 English</option>
+              <option value="te-IN" ${state.language==='te-IN'?'selected':''}>🇮🇳 తెలుగు (Telugu)</option>
+              <option value="kn-IN" ${state.language==='kn-IN'?'selected':''}>🇮🇳 ಕನ್ನಡ (Kannada)</option>
+              <option value="ml-IN" ${state.language==='ml-IN'?'selected':''}>🇮🇳 മലയാളം (Malayalam)</option>
+              <option value="tcy-IN" ${state.language==='tcy-IN'?'selected':''}>🇮🇳 ತುಳು (Tulu)</option>
+              <option value="hi-IN" ${state.language==='hi-IN'?'selected':''}>🇮🇳 हिंदी (Hindi)</option>
+            </select>
+            <div class="clock-widget">
+              <div class="clock-time" id="clock-time-val">${state.currentTime.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'})}</div>
+              <div class="clock-date" id="clock-date-val">${state.currentTime.toLocaleDateString(state.language, {weekday:'short', month:'short', day:'numeric'})}</div>
+            </div>
+            <button class="sos-header-btn" onclick="startSos()">🚨 SOS</button>
+          </div>
+        </header>
+        <nav class="nav-tabs">
+          <button class="nav-tab-btn ${state.activeTab==='voice'?'active':''}" onclick="state.activeTab='voice'; state.validationError=''; render();">${t.tabVoice}</button>
+          <button class="nav-tab-btn ${state.activeTab==='reminders'?'active':''}" onclick="state.activeTab='reminders'; state.validationError=''; render();">${t.tabReminders}</button>
+          <button class="nav-tab-btn ${state.activeTab==='timer'?'active':''}" onclick="state.activeTab='timer'; state.validationError=''; render();">${t.tabTimer}</button>
+          <button class="nav-tab-btn ${state.activeTab==='emergency'?'active':''}" onclick="state.activeTab='emergency'; state.validationError=''; render();">${t.tabEmergency}</button>
+          <button class="nav-tab-btn ${state.activeTab==='apps'?'active':''}" onclick="state.activeTab='apps'; state.validationError=''; render();">${t.tabApps}</button>
+          <button class="nav-tab-btn ${state.activeTab==='db'?'active':''}" onclick="state.activeTab='db'; fetchAllDb(); state.validationError=''; render();">${t.tabDb}</button>
+          <button class="nav-tab-btn ${state.activeTab==='settings'?'active':''}" onclick="state.activeTab='settings'; state.validationError=''; render();">${t.tabSettings}</button>
+        </nav>
+        ${query ? `
+          <div style="background:var(--bg-card); border:3px solid var(--accent-blue); border-radius:24px; padding:24px; margin-bottom:28px; box-shadow:var(--shadow-lg);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+              <h2 style="font-size:26px; font-weight:900; color:var(--accent-blue); margin:0;">🔍 Search Results for "${state.searchQuery}"</h2>
+              <button class="btn-secondary" onclick="state.searchQuery=''; render();" style="padding:8px 18px;">Close ❌</button>
+            </div>
+            ${mRem.length ? `<div style="margin-bottom:24px;"><h3 style="font-size:22px; font-weight:800;">💊 Reminders (${mRem.length}):</h3><div class="reminders-grid">${mRem.map(r => `<div class="reminder-card"><div><div class="reminder-header"><span class="category-badge">${r.category}</span><span class="reminder-time">⏰ ${r.time}</span></div><div class="reminder-title">${r.title}</div></div><button class="btn-primary" style="margin-top:12px; padding:10px;" onclick="state.activeTab='reminders'; state.searchQuery=''; render();">View ➔</button></div>`).join('')}</div></div>` : ''}
+            ${mApp.length ? `<div style="margin-bottom:24px;"><h3 style="font-size:22px; font-weight:800;">📱 Apps (${mApp.length}):</h3><div class="launcher-grid">${mApp.map(a => `<a href="${a.url}" target="_blank" class="launcher-card"><div class="launcher-icon" style="background:${a.color}">${a.icon}</div><span class="launcher-label">${a.name}</span></a>`).join('')}</div></div>` : ''}
+            ${mCnt.length ? `<div><h3 style="font-size:22px; font-weight:800;">📞 Contacts (${mCnt.length}):</h3><div class="contacts-grid">${mCnt.map(c => `<div class="contact-card"><div><div style="font-size:22px; font-weight:800;">${c.name}</div><div style="color:var(--text-muted);">${c.relation}</div><div>📞 ${c.phone}</div></div><button class="call-btn" onclick="speak('Calling ${c.name}'); alert('Calling ${c.name}...');">📞 Call</button></div>`).join('')}</div></div>` : ''}
+          </div>
+        ` : ''}
+        ${tabContent}
+        ${state.showAddModal ? `
+          <div class="modal-overlay"><div class="modal-content"><h3 class="modal-title">➕ ${t.addReminder}</h3>${state.validationError ? `<div style="background:#fee2e2; border:2px solid #ef4444; color:#991b1b; padding:12px; border-radius:10px; font-size:16px; font-weight:800; margin-bottom:14px;">${state.validationError}</div>` : ''}<form onsubmit="handleAddReminderSubmit(event)"><div class="form-group"><label class="form-label">Reminder Name:</label><input class="form-input" name="title" required placeholder="e.g. Aspirin 100mg" style="width:100%; font-size:20px; background:#ffffff; color:#000000;" /></div><div class="form-group"><label class="form-label">Date (YYYY-MM-DD):</label><input class="form-input" type="date" name="date" required value="${getTodayIsoString()}" style="width:100%; font-size:20px; background:#ffffff; color:#000000;" /></div><div class="form-group"><label class="form-label">Time (HH:MM):</label><input class="form-input" type="time" name="time" required value="09:00" style="width:100%; font-size:20px; background:#ffffff; color:#000000;" /></div><div class="form-group"><label class="form-label">Category:</label><select class="form-input" name="category" style="width:100%; font-size:20px; background:#ffffff; color:#000000;"><option value="Medicine">💊 Medicine</option><option value="Appointment">🩺 Appointment</option><option value="Activity">🏃 Activity</option></select></div><div class="form-group"><label class="form-label">Dosage:</label><input class="form-input" name="dosage" placeholder="e.g. 1 Tablet" style="width:100%; font-size:20px; background:#ffffff; color:#000000;" /></div><div class="modal-buttons" style="margin-top:20px;"><button type="submit" class="btn-primary" style="flex:1;">Save</button><button type="button" class="btn-secondary" onclick="state.showAddModal=false; state.validationError=''; render();">Cancel</button></div></form></div></div>
+        ` : ''}
+        ${state.showSosCountdown ? `<div class="modal-overlay"><div class="modal-content" style="text-align:center;"><h3 style="color:var(--accent-red); font-size:36px;">🚨 SOS EMERGENCY 🚨</h3><div style="font-size:96px; font-weight:900; color:var(--accent-red);">${state.sosCountdown}</div><button class="btn-secondary" style="background:var(--accent-red); color:white; width:100%; font-size:24px;" onclick="state.showSosCountdown=false; render();">❌ CANCEL</button></div></div>` : ''}
+        ${state.activeAlarm ? `<div class="modal-overlay"><div class="modal-content alarm-modal-content" style="text-align:center; padding:40px;"><div style="font-size:80px; margin-bottom:16px;">🔔</div><h3 style="color:var(--accent-amber); font-size:36px; font-weight:900; margin-bottom:10px;">${t.alarmTitle}</h3><h4 style="font-size:34px; font-weight:900; color:var(--text-main); margin-bottom:20px;">${state.activeAlarm.title}</h4><p style="font-size:22px; color:var(--text-muted); font-weight:700; margin-bottom:30px;">⏰ Time: ${state.activeAlarm.time}</p><button class="btn-primary" style="background:var(--accent-green); font-size:28px; font-weight:900; padding:20px 40px; width:100%; border-radius:20px;" onclick="speak('Thank you! Medicine marked as taken.'); toggleRem(${state.activeAlarm.id}); state.activeAlarm=null; render();">${t.takenBtn}</button></div></div>` : ''}
+      `;
+    }
+
+    async function toggleRem(i) { speak("Updating status."); try { await fetch(`/api/reminders/${i}/toggle`, {method:'POST'}); fetchReminders(); fetchAllDb(); } catch(e){} }
+    async function delRem(i) { speak("Reminder deleted."); try { await fetch(`/api/reminders/${i}`, {method:'DELETE'}); fetchReminders(); fetchAllDb(); } catch(e){} }
+    async function delContact(i) { speak("Contact deleted."); try { await fetch(`/api/contacts/${i}`, {method:'DELETE'}); fetchContacts(); fetchAllDb(); } catch(e){} }
+
+    fetchReminders(); fetchContacts(); fetchSettings(); fetchAllDb(); render();
+  </script>
+</body>
+</html>
